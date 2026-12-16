@@ -1,0 +1,5 @@
+.DS_Store
+SuperMarioMac.app/
+dmg_staging/
+*.dmg
+AppIcon.iconset/
