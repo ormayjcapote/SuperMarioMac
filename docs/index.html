@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Mario Mac — 5-Level Native macOS Platformer</title>
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <style>
+    :root {
+      --bg: #0b0e1a;
+      --surface: #14192b;
+      --surface-alt: #1b2238;
+      --text: #f3f6ff;
+      --muted: #a6b0cf;
+      --gold: #ffcb2b;
+      --red: #e62b27;
+      --green: #38c958;
+      --blue: #3b82f6;
+      --border: rgba(255, 255, 255, 0.10);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #182347 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(11, 14, 26, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.15rem; }
+    .brand img { width: 36px; height: 36px; border-radius: 8px; }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+    .lang-btn {
+      background: var(--surface-alt); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 14px; font-weight: 600; cursor: pointer; font-size: 0.9rem;
+    }
+    .lang-btn:hover { border-color: var(--gold); }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 56px;
+      text-align: center;
+    }
+    .hero-icon {
+      width: 112px; height: 112px; border-radius: 24px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255, 203, 43, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(255, 203, 43, 0.35);
+      padding: 4px 12px; border-radius: 999px;
+      font-size: 0.85rem; font-weight: 700; margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      font-weight: 900; letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+    .hero p {
+      max-width: 680px; margin: 0 auto 32px;
+      color: var(--muted); font-size: 1.15rem;
+    }
+    .cta-group {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 14px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 24px; border-radius: 12px;
+      font-weight: 700; font-size: 1rem; transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: var(--green); color: #08150c; }
+    .btn-donate { background: var(--gold); color: #1a1204; }
+    .btn-secondary { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    .section-title {
+      font-size: 1.9rem; font-weight: 800; text-align: center; margin-bottom: 12px;
+    }
+    .section-sub {
+      text-align: center; color: var(--muted); max-width: 640px; margin: 0 auto 36px;
+    }
+
+    /* Screenshots */
+    .gallery {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .shot-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+    }
+    .shot-card img {
+      width: 100%; display: block; image-rendering: pixelated;
+      border-bottom: 1px solid var(--border);
+    }
+    .shot-card figcaption {
+      padding: 14px 16px; font-weight: 600; font-size: 0.95rem; color: var(--muted);
+    }
+
+    /* Grid cards */
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px;
+    }
+    .card h3 { font-size: 1.1rem; margin-bottom: 8px; color: var(--gold); }
+    .card p { color: var(--muted); font-size: 0.95rem; }
+
+    /* Controls table */
+    .controls-box {
+      max-width: 680px; margin: 0 auto;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+    }
+    .control-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 20px; border-bottom: 1px solid var(--border);
+    }
+    .control-row:last-child { border-bottom: none; }
+    kbd {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem;
+      color: var(--gold);
+    }
+
+    /* Donate Banner */
+    .donate-banner {
+      background: linear-gradient(135deg, rgba(255, 203, 43, 0.16), rgba(230, 43, 39, 0.14));
+      border: 1px solid rgba(255, 203, 43, 0.35);
+      border-radius: 20px; padding: 36px 24px; text-align: center;
+    }
+    .donate-banner h2 { font-size: 1.7rem; margin-bottom: 10px; }
+    .donate-banner p { color: var(--muted); max-width: 580px; margin: 0 auto 22px; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0; text-align: center; color: var(--muted); font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <img src="assets/icon.png" alt="Super Mario Mac Icon" />
+        <span>Super Mario Mac</span>
+      </div>
+      <div class="nav-actions">
+        <button id="langToggle" class="lang-btn" aria-label="Switch language">🌐 English</button>
+        <a class="btn btn-primary" style="padding: 8px 16px; font-size: 0.9rem;"
+           href="https://github.com/ormayjcapote/SuperMarioMac/releases/download/v1.0.0/SuperMarioMac-1.0.dmg"
+           data-i18n="navDownload">⬇️ Descargar DMG</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <img class="hero-icon" src="assets/icon.png" alt="Super Mario Mac" />
+      <div><span class="badge" data-i18n="badge">macOS 12+ • 100% Nativo en Swift & SpriteKit • Gratis</span></div>
+      <h1>Super Mario Mac</h1>
+      <p data-i18n="heroDesc">
+        Una aventura retro de plataformas con 5 niveles diseñados a mano, arte pixel-art procedural, audio 8-bit sintetizado, soporte en Español e Inglés y accesibilidad integrada. Sin dependencias externas.
+      </p>
+      <div class="cta-group">
+        <a class="btn btn-primary"
+           href="https://github.com/ormayjcapote/SuperMarioMac/releases/download/v1.0.0/SuperMarioMac-1.0.dmg"
+           data-i18n="btnDownload">⬇️ Descargar SuperMarioMac-1.0.dmg</a>
+        <a class="btn btn-donate" target="_blank" rel="noopener"
+           href="https://www.paypal.com/donate/?business=ormayjcapote%40gmail.com&no_recurring=0&currency_code=USD"
+           data-i18n="btnDonate">💛 Donar con PayPal</a>
+        <a class="btn btn-secondary" target="_blank" rel="noopener"
+           href="https://github.com/ormayjcapote/SuperMarioMac"
+           data-i18n="btnGithub">⭐ Ver en GitHub</a>
+      </div>
+    </section>
+
+    <section class="container" id="screenshots">
+      <h2 class="section-title" data-i18n="shotsTitle">Capturas del Juego</h2>
+      <p class="section-sub" data-i18n="shotsSub">Gráficos pixel-art nítidos a 60 FPS en SpriteKit.</p>
+      <div class="gallery">
+        <figure class="shot-card">
+          <img src="assets/title_screen.png" alt="Title Screen" />
+          <figcaption data-i18n="shot1">Pantalla de Inicio — Idioma ES/EN y Donaciones</figcaption>
+        </figure>
+        <figure class="shot-card">
+          <img src="assets/level1_meadow.png" alt="Level 1 Green Meadow" />
+          <figcaption data-i18n="shot2">Nivel 1: Pradera Verde — Monedas, Bloques ? y Goombas</figcaption>
+        </figure>
+        <figure class="shot-card">
+          <img src="assets/level5_castle.png" alt="Level 5 Lava Castle" />
+          <figcaption data-i18n="shot3">Nivel 5: Castillo de Lava — Jefe Final y Bandera</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="container" id="levels">
+      <h2 class="section-title" data-i18n="levelsTitle">5 Niveles Temáticos</h2>
+      <p class="section-sub" data-i18n="levelsSub">Cada mundo introduce nuevos retos, enemigos y mecánicas.</p>
+      <div class="grid">
+        <div class="card">
+          <h3 data-i18n="lvl1Title">1. Pradera Verde</h3>
+          <p data-i18n="lvl1Desc">Introducción clásica soleada con bloques ?, Super Champiñón, tuberías y Goombas.</p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="lvl2Title">2. Caverna Subterránea</h3>
+          <p data-i18n="lvl2Desc">Túneles de ladrillo, Koopas más rápidos y plataformas móviles.</p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="lvl3Title">3. Desierto Dorado</h3>
+          <p data-i18n="lvl3Desc">Pirámides de arena, saltos amplios y plataformas aéreas.</p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="lvl4Title">4. Cumbre Helada</h3>
+          <p data-i18n="lvl4Desc">Superficies resbaladizas con inercia de hielo y plataformas en altura.</p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="lvl5Title">5. Castillo de Lava</h3>
+          <p data-i18n="lvl5Desc">Fosos de lava, puentes móviles y un Jefe Final de 3 golpes antes de la meta.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="container" id="accessibility">
+      <h2 class="section-title" data-i18n="accTitle">♿ Accesibilidad Integrada</h2>
+      <p class="section-sub" data-i18n="accSub">Pensado para que más personas puedan disfrutar el juego cómodamente.</p>
+      <div class="grid">
+        <div class="card">
+          <h3 data-i18n="acc1Title">Modo Alto Contraste (H)</h3>
+          <p data-i18n="acc1Desc">Fondo oscuro de alto contraste para distinguir plataformas, enemigos y monedas fácilmente.</p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="acc2Title">Modo Asistido 75% (G)</h3>
+          <p data-i18n="acc2Desc">Reduce la velocidad al 75% para saltos más relajados y elimina parpadeos rápidos.</p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="acc3Title">VoiceOver y Voz (V)</h3>
+          <p data-i18n="acc3Desc">Anuncia menús, inicios de nivel, pausa, Game Over y victoria usando NSAccessibility.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="container" id="controls">
+      <h2 class="section-title" data-i18n="ctrlTitle">Controles</h2>
+      <div class="controls-box">
+        <div class="control-row"><span data-i18n="ctrlMove">Moverse</span><span><kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd></span></div>
+        <div class="control-row"><span data-i18n="ctrlJump">Saltar (altura variable)</span><span><kbd>Space</kbd> / <kbd>↑</kbd> / <kbd>W</kbd></span></div>
+        <div class="control-row"><span data-i18n="ctrlPause">Pausa</span><span><kbd>P</kbd> / <kbd>Esc</kbd></span></div>
+        <div class="control-row"><span data-i18n="ctrlRestart">Reiniciar nivel</span><span><kbd>R</kbd></span></div>
+        <div class="control-row"><span data-i18n="ctrlLang">Cambiar idioma (ES / EN)</span><span><kbd>L</kbd></span></div>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="donate-banner">
+        <h2 data-i18n="donateTitle">💛 Apoya el Desarrollo</h2>
+        <p data-i18n="donateDesc">
+          Super Mario Mac es gratuito y de código abierto. Si te gustó el juego, puedes apoyar futuros niveles y mejoras con una donación vía PayPal a <strong>ormayjcapote@gmail.com</strong>.
+        </p>
+        <a class="btn btn-donate" target="_blank" rel="noopener"
+           href="https://www.paypal.com/donate/?business=ormayjcapote%40gmail.com&no_recurring=0&currency_code=USD"
+           data-i18n="donateCta">💛 Donar con PayPal (ormayjcapote@gmail.com)</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 Ormay Jimenez • MIT License • <a href="https://github.com/ormayjcapote/SuperMarioMac" style="text-decoration: underline;">GitHub</a></p>
+    </div>
+  </footer>
+
+  <script>
+    const i18n = {
+      es: {
+        navDownload: "⬇️ Descargar DMG",
+        badge: "macOS 12+ • 100% Nativo en Swift & SpriteKit • Gratis",
+        heroDesc: "Una aventura retro de plataformas con 5 niveles diseñados a mano, arte pixel-art procedural, audio 8-bit sintetizado, soporte en Español e Inglés y accesibilidad integrada. Sin dependencias externas.",
+        btnDownload: "⬇️ Descargar SuperMarioMac-1.0.dmg",
+        btnDonate: "💛 Donar con PayPal",
+        btnGithub: "⭐ Ver en GitHub",
+        shotsTitle: "Capturas del Juego",
+        shotsSub: "Gráficos pixel-art nítidos a 60 FPS en SpriteKit.",
+        shot1: "Pantalla de Inicio — Idioma ES/EN y Donaciones",
+        shot2: "Nivel 1: Pradera Verde — Monedas, Bloques ? y Goombas",
+        shot3: "Nivel 5: Castillo de Lava — Jefe Final y Bandera",
+        levelsTitle: "5 Niveles Temáticos",
+        levelsSub: "Cada mundo introduce nuevos retos, enemigos y mecánicas.",
+        lvl1Title: "1. Pradera Verde",
+        lvl1Desc: "Introducción clásica soleada con bloques ?, Super Champiñón, tuberías y Goombas.",
+        lvl2Title: "2. Caverna Subterránea",
+        lvl2Desc: "Túneles de ladrillo, Koopas más rápidos y plataformas móviles.",
+        lvl3Title: "3. Desierto Dorado",
+        lvl3Desc: "Pirámides de arena, saltos amplios y plataformas aéreas.",
+        lvl4Title: "4. Cumbre Helada",
+        lvl4Desc: "Superficies resbaladizas con inercia de hielo y plataformas en altura.",
+        lvl5Title: "5. Castillo de Lava",
+        lvl5Desc: "Fosos de lava, puentes móviles y un Jefe Final de 3 golpes antes de la meta.",
+        accTitle: "♿ Accesibilidad Integrada",
+        accSub: "Pensado para que más personas puedan disfrutar el juego cómodamente.",
+        acc1Title: "Modo Alto Contraste (H)",
+        acc1Desc: "Fondo oscuro de alto contraste para distinguir plataformas, enemigos y monedas fácilmente.",
+        acc2Title: "Modo Asistido 75% (G)",
+        acc2Desc: "Reduce la velocidad al 75% para saltos más relajados y elimina parpadeos rápidos.",
+        acc3Title: "VoiceOver y Voz (V)",
+        acc3Desc: "Anuncia menús, inicios de nivel, pausa, Game Over y victoria usando NSAccessibility.",
+        ctrlTitle: "Controles",
+        ctrlMove: "Moverse",
+        ctrlJump: "Saltar (altura variable)",
+        ctrlPause: "Pausa",
+        ctrlRestart: "Reiniciar nivel",
+        ctrlLang: "Cambiar idioma (ES / EN)",
+        donateTitle: "💛 Apoya el Desarrollo",
+        donateDesc: "Super Mario Mac es gratuito y de código abierto. Si te gustó el juego, puedes apoyar futuros niveles y mejoras con una donación vía PayPal a ormayjcapote@gmail.com.",
+        donateCta: "💛 Donar con PayPal (ormayjcapote@gmail.com)"
+      },
+      en: {
+        navDownload: "⬇️ Download DMG",
+        badge: "macOS 12+ • 100% Native Swift & SpriteKit • Free",
+        heroDesc: "A classic retro platformer with 5 handcrafted levels, procedural pixel art, synthesized 8-bit chiptune audio, live English & Spanish support, and built-in accessibility. Zero external dependencies.",
+        btnDownload: "⬇️ Download SuperMarioMac-1.0.dmg",
+        btnDonate: "💛 Donate via PayPal",
+        btnGithub: "⭐ View on GitHub",
+        shotsTitle: "Game Screenshots",
+        shotsSub: "Crisp 60 FPS pixel-art graphics powered by SpriteKit.",
+        shot1: "Title Screen — ES/EN Language & Donations",
+        shot2: "Level 1: Green Meadow — Coins, ? Blocks & Goombas",
+        shot3: "Level 5: Lava Castle — Final Boss & Flagpole",
+        levelsTitle: "5 Handcrafted Levels",
+        levelsSub: "Each world brings new challenges, enemies, and platforming mechanics.",
+        lvl1Title: "1. Green Meadow",
+        lvl1Desc: "Classic sunny intro with ? blocks, Super Mushroom, pipes, and Goombas.",
+        lvl2Title: "2. Underground Cavern",
+        lvl2Desc: "Brick tunnels, faster Koopas, and moving platforms.",
+        lvl3Title: "3. Golden Desert",
+        lvl3Desc: "Sandstone pyramids, wide chasms, and aerial platforms.",
+        lvl4Title: "4. Frozen Summit",
+        lvl4Desc: "Slippery icy momentum and high-altitude platforming.",
+        lvl5Title: "5. Lava Castle",
+        lvl5Desc: "Lava pits, moving bridges, and a 3-HP Boss guarding the final flagpole.",
+        accTitle: "♿ Built-In Accessibility",
+        accSub: "Designed so more players can enjoy the adventure comfortably.",
+        acc1Title: "High Contrast Mode (H)",
+        acc1Desc: "Dark high-contrast backdrop so platforms, enemies, and coins stand out clearly.",
+        acc2Title: "75% Assist Mode (G)",
+        acc2Desc: "Slows gameplay to 75% speed for relaxed timing and disables rapid flashing.",
+        acc3Title: "VoiceOver & Speech (V)",
+        acc3Desc: "Announces menus, level intros, pause, game over, and victory via NSAccessibility.",
+        ctrlTitle: "Controls",
+        ctrlMove: "Move Left / Right",
+        ctrlJump: "Jump (variable height)",
+        ctrlPause: "Pause",
+        ctrlRestart: "Restart Level",
+        ctrlLang: "Switch Language (ES / EN)",
+        donateTitle: "💛 Support the Project",
+        donateDesc: "Super Mario Mac is free and open source. If you enjoy the game, you can support future levels and updates with a PayPal donation to ormayjcapote@gmail.com.",
+        donateCta: "💛 Donate via PayPal (ormayjcapote@gmail.com)"
+      }
+    };
+
+    let lang = localStorage.getItem("smm_lang") || ((navigator.language || "es").toLowerCase().startsWith("en") ? "en" : "es");
+    const toggleBtn = document.getElementById("langToggle");
+
+    function applyLang() {
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (i18n[lang][key]) el.textContent = i18n[lang][key];
+      });
+      toggleBtn.textContent = lang === "es" ? "🌐 English" : "🌐 Español";
+      localStorage.setItem("smm_lang", lang);
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      lang = lang === "es" ? "en" : "es";
+      applyLang();
+    });
+
+    applyLang();
+  </script>
+</body>
+</html>
