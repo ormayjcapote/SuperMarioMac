@@ -30,8 +30,9 @@ func renderScreenshot(levelIndex: Int, cameraStartCol: Int, showTitleOverlay: Bo
     let rowCount = def.rows.count
 
     func drawTex(_ tex: SKTexture, rect: CGRect) {
-        let cg = tex.cgImage()
-        ctx.draw(cg, in: rect)
+        if let cg = SpriteFactory.shared.cgImage(for: tex) {
+            ctx.draw(cg, in: rect)
+        }
     }
 
     // Clouds

@@ -52,8 +52,13 @@ enum LevelTheme {
 final class SpriteFactory {
     static let shared = SpriteFactory()
     private var cache: [String: SKTexture] = [:]
+    private var cgMap: [ObjectIdentifier: CGImage] = [:]
 
     private init() {}
+
+    func cgImage(for texture: SKTexture) -> CGImage? {
+        return cgMap[ObjectIdentifier(texture)]
+    }
 
     private func makeTexture(key: String, width: Int, height: Int, draw: (CGContext) -> Void) -> SKTexture {
         if let existing = cache[key] {
@@ -80,6 +85,7 @@ final class SpriteFactory {
         let tex = SKTexture(cgImage: cgImage)
         tex.filteringMode = .nearest
         cache[key] = tex
+        cgMap[ObjectIdentifier(tex)] = cgImage
         return tex
     }
 
