@@ -12,6 +12,9 @@ final class L10n {
     static var paypalURL: URL {
         URL(string: "https://www.paypal.com/donate/?business=ormayjcapote%40gmail.com&no_recurring=0&currency_code=USD")!
     }
+    static var websiteURL: URL {
+        URL(string: "https://ormayjcapote.github.io/SuperMarioMac/")!
+    }
 
     private let defaultsKey = "SuperMarioMac.language"
 
@@ -38,6 +41,10 @@ final class L10n {
 
     func openPayPalDonation() {
         NSWorkspace.shared.open(Self.paypalURL)
+    }
+
+    func openWebsite() {
+        NSWorkspace.shared.open(Self.websiteURL)
     }
 
     // MARK: - Strings
@@ -67,6 +74,10 @@ final class L10n {
 
     var languageButtonTitle: String {
         language == .es ? "🌐 Idioma: Español (L)" : "🌐 Language: English (L)"
+    }
+
+    var websiteButtonTitle: String {
+        language == .es ? "🔗 Sitio Web" : "🔗 Website"
     }
 
     var donateButtonTitle: String {
@@ -141,6 +152,10 @@ final class L10n {
     var menuSupport: String { language == .es ? "Apoyar" : "Support" }
     var menuDonate: String {
         language == .es ? "Donar con PayPal (\(Self.paypalEmail))" : "Donate via PayPal (\(Self.paypalEmail))"
+    }
+
+    var menuWebsite: String {
+        language == .es ? "Visitar Sitio Web Oficial" : "Visit Official Website"
     }
 
     var menuAccessibility: String { language == .es ? "Accesibilidad" : "Accessibility" }

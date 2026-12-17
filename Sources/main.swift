@@ -80,6 +80,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         L10n.shared.openPayPalDonation()
     }
 
+    @objc private func openWebsite() {
+        L10n.shared.openWebsite()
+    }
+
     private func setupMenuBar() {
         let l10n = L10n.shared
         let mainMenu = NSMenu()
@@ -140,6 +144,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let donateItem = NSMenuItem(title: l10n.menuDonate, action: #selector(openDonate), keyEquivalent: "")
         donateItem.target = self
         supportMenu.addItem(donateItem)
+
+        let webItem = NSMenuItem(title: l10n.menuWebsite, action: #selector(openWebsite), keyEquivalent: "")
+        webItem.target = self
+        supportMenu.addItem(webItem)
         supportMenuItem.submenu = supportMenu
 
         NSApp.mainMenu = mainMenu

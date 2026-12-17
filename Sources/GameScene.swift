@@ -334,24 +334,43 @@ final class GameScene: SKScene {
         overlayNode.addChild(hintLbl)
 
         if showActionButtons {
-            // Language toggle button
-            let langBtn = SKShapeNode(rectOf: CGSize(width: 270, height: 38), cornerRadius: 8)
+            // Language toggle button (left)
+            let langBtn = SKShapeNode(rectOf: CGSize(width: 245, height: 38), cornerRadius: 8)
             langBtn.name = "btn_language"
             langBtn.fillColor = NSColor(red: 0.16, green: 0.34, blue: 0.68, alpha: 0.95)
             langBtn.strokeColor = NSColor(white: 1.0, alpha: 0.4)
             langBtn.lineWidth = 1.5
-            langBtn.position = CGPoint(x: 0, y: -70)
+            langBtn.position = CGPoint(x: -98, y: -70)
             langBtn.zPosition = 165
             overlayNode.addChild(langBtn)
 
             let langLbl = SKLabelNode(fontNamed: "Menlo-Bold")
             langLbl.name = "btn_language"
             langLbl.text = l10n.languageButtonTitle
-            langLbl.fontSize = 14
+            langLbl.fontSize = 13
             langLbl.fontColor = .white
             langLbl.verticalAlignmentMode = .center
             langLbl.zPosition = 166
             langBtn.addChild(langLbl)
+
+            // Website button (right)
+            let webBtn = SKShapeNode(rectOf: CGSize(width: 180, height: 38), cornerRadius: 8)
+            webBtn.name = "btn_website"
+            webBtn.fillColor = NSColor(red: 0.16, green: 0.56, blue: 0.34, alpha: 0.95)
+            webBtn.strokeColor = NSColor(white: 1.0, alpha: 0.4)
+            webBtn.lineWidth = 1.5
+            webBtn.position = CGPoint(x: 130, y: -70)
+            webBtn.zPosition = 165
+            overlayNode.addChild(webBtn)
+
+            let webLbl = SKLabelNode(fontNamed: "Menlo-Bold")
+            webLbl.name = "btn_website"
+            webLbl.text = l10n.websiteButtonTitle
+            webLbl.fontSize = 13
+            webLbl.fontColor = .white
+            webLbl.verticalAlignmentMode = .center
+            webLbl.zPosition = 166
+            webBtn.addChild(webLbl)
 
             // PayPal Donation button
             let donateBtn = SKShapeNode(rectOf: CGSize(width: 440, height: 40), cornerRadius: 8)
@@ -613,6 +632,9 @@ final class GameScene: SKScene {
         for node in hitNodes {
             if node.name == "btn_language" {
                 L10n.shared.toggle()
+                return
+            } else if node.name == "btn_website" {
+                L10n.shared.openWebsite()
                 return
             } else if node.name == "btn_donate" {
                 L10n.shared.openPayPalDonation()
